@@ -8,9 +8,27 @@ let offsetX = 0;
 let lastTime = 0;
 
 // Matrix configuration
-const fontSize = 14;
-const fadeSpeed = 0.65; // Alpha lost per second
+const fontSize = 16;
+const fadeSpeed = 0.65;
 const chars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+const speedPresets = [
+  { label: '1x', value: 16 },
+  { label: '1.5x', value: 24 },
+  { label: '2x', value: 32 },
+  { label: '0.5x', value: 8 }
+];
+
+const themes = [
+  { name: 'Matrix',  trail: '0, 255, 65',   head: '187, 247, 208', hover: '209, 250, 229' },
+  { name: 'Cyber',   trail: '56, 189, 248', head: '224, 242, 254', hover: '255, 255, 255' },
+  { name: 'Amber',   trail: '245, 158, 11', head: '254, 243, 199', hover: '255, 255, 255' },
+  { name: 'Crimson', trail: '244, 63, 94',  head: '255, 228, 230', hover: '255, 255, 255' }
+];
+
+let speedIndex = 0;
+let themeIndex = 0;
+let isPaused = false;
 
 let columns = 0;
 let rows = 0;
@@ -28,16 +46,11 @@ function randomChar() {
   return chars[Math.floor(Math.random() * chars.length)];
 }
 
-/**
- * Encapsulates a single Matrix grid cell's symbol, fade lifecycle,
- * and randomized mutation delay (some cells mutate fast, others rarely).
- */
 function createCell() {
   let char = randomChar();
   let alpha = 0;
   let isHead = false;
 
-  // Power-curve distribution: most cells mutate rarely (1.5s–6s), a few mutate fast (0.12s–0.4s)
   const rollMutationDelay = () => 0.12 + Math.pow(Math.random(), 3) * 5.5;
   let mutateTimer = rollMutationDelay();
 
@@ -147,26 +160,24 @@ function init() {
 }
 
 function update(dt) {
-  const baseSpeed = pointer.isDown ? 32 : 16; // Rows per second
+  const currentSpeed = speedPresets[speedIndex].value;
+  const activeSpeed = pointer.isDown ? currentSpeed * 2 : currentSpeed;
 
   for (let c = 0; c < columns; c++) {
     const prevRow = Math.floor(drops[c]);
-    drops[c] += baseSpeed * dt;
+    drops[c] += activeSpeed * dt;
     const currRow = Math.floor(drops[c]);
 
-    // Update fade and independent symbol mutation timer for each cell
     for (let r = 0; r < rows; r++) {
       grid[c][r].update(dt, r === currRow);
     }
 
-    // Activate newly entered row(s) as the drop moves down
     if (currRow > prevRow) {
       for (let r = Math.max(0, prevRow + 1); r <= Math.min(rows - 1, currRow); r++) {
         grid[c][r].activate(r === currRow);
       }
     }
 
-    // Reset drop to top randomly after passing the bottom edge
     if (currRow >= rows && Math.random() > 0.975) {
       drops[c] = 0;
     }
@@ -174,6 +185,8 @@ function update(dt) {
 }
 
 function draw() {
+  const theme = themes[themeIndex];
+
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, width, height);
 
@@ -192,11 +205,11 @@ function draw() {
       const dist = pointer.isActive ? Math.hypot(x - pointer.x, y + fontSize / 2 - pointer.y) : Infinity;
 
       if (dist < 90) {
-        ctx.fillStyle = `rgba(209, 250, 229, ${cell.alpha})`;
+        ctx.fillStyle = `rgba(${theme.hover}, ${cell.alpha})`;
       } else if (cell.isHead) {
-        ctx.fillStyle = `rgba(187, 247, 208, ${cell.alpha})`;
+        ctx.fillStyle = `rgba(${theme.head}, ${cell.alpha})`;
       } else {
-        ctx.fillStyle = `rgba(0, 255, 65, ${cell.alpha})`;
+        ctx.fillStyle = `rgba(${theme.trail}, ${cell.alpha})`;
       }
 
       ctx.fillText(cell.char, x, y);
@@ -208,13 +221,89 @@ function loop(timestamp) {
   const dt = Math.min((timestamp - lastTime) / 3000, 0.1);
   lastTime = timestamp;
 
-  update(dt);
-  draw();
+  if (!isPaused) {
+    update(dt);
+    draw();
+  }
+
   requestAnimationFrame(loop);
 }
 
-window.addEventListener('resize', resize);
-document.getElementById('action-btn')?.addEventListener('click', init);
+// Header Navigation & HUD Panels
+const aboutBtn = document.getElementById('about-btn');
+const controlsBtn = document.getElementById('controls-btn');
+const resetBtn = document.getElementById('reset-btn');
+
+const aboutPanel = document.getElementById('about-panel');
+const controlsPanel = document.getElementById('controls-panel');
+
+const speedBtn = document.getElementById('speed-btn');
+const themeBtn = document.getElementById('theme-btn');
+const pauseBtn = document.getElementById('pause-btn');
+
+function closeAllPanels() {
+  if (aboutPanel) aboutPanel.hidden = true;
+  if (controlsPanel) controlsPanel.hidden = true;
+  aboutBtn?.setAttribute('aria-expanded', 'false');
+  controlsBtn?.setAttribute('aria-expanded', 'false');
+}
+
+function togglePanel(panel, triggerBtn) {
+  if (!panel || !triggerBtn) return;
+  const willOpen = panel.hidden;
+  closeAllPanels();
+  if (willOpen) {
+    panel.hidden = false;
+    triggerBtn.setAttribute('aria-expanded', 'true');
+  }
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  if (pauseBtn) {
+    pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+    pauseBtn.setAttribute('aria-pressed', String(isPaused));
+  }
+}
+
+aboutBtn?.addEventListener('click', () => togglePanel(aboutPanel, aboutBtn));
+controlsBtn?.addEventListener('click', () => togglePanel(controlsPanel, controlsBtn));
+
+document.querySelectorAll('[data-close-panel]').forEach((btn) => {
+  btn.addEventListener('click', closeAllPanels);
+});
+
+speedBtn?.addEventListener('click', () => {
+  speedIndex = (speedIndex + 1) % speedPresets.length;
+  speedBtn.textContent = speedPresets[speedIndex].label;
+});
+
+themeBtn?.addEventListener('click', () => {
+  themeIndex = (themeIndex + 1) % themes.length;
+  themeBtn.textContent = themes[themeIndex].name;
+  if (isPaused) draw();
+});
+
+pauseBtn?.addEventListener('click', togglePause);
+
+resetBtn?.addEventListener('click', () => {
+  init();
+  if (isPaused) draw();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') {
+    e.preventDefault();
+    togglePause();
+  } else if (e.code === 'Escape') {
+    closeAllPanels();
+  }
+});
+
+window.addEventListener('resize', () => {
+  resize();
+  if (isPaused) draw();
+});
 
 resize();
 init();

@@ -136,3 +136,78 @@ footer {
   font-size: 0.875rem;
   color: var(--text-muted);
 }
+
+/* ==========================================================================
+   6. Interactive HUD Controls & Panels
+   ========================================================================== */
+header,
+footer {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+header nav button {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+header nav button:hover,
+header nav button[aria-expanded="true"] {
+  color: var(--text-color);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.hud-panel {
+  position: fixed;
+  top: 4.25rem;
+  right: 1.5rem;
+  z-index: 20;
+  width: 17rem;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  color: var(--text-color);
+  font-size: 0.875rem;
+}
+
+.hud-panel h2 {
+  font-size: 0.95rem;
+  margin-bottom: 0.6rem;
+}
+
+.hud-panel p {
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+}
+
+.hud-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+  color: var(--text-muted);
+}
+
+.hud-panel button {
+  color: var(--text-color);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 0.25rem 0.65rem;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-panel button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.hud-panel > button[data-close-panel] {
+  margin-top: 0.35rem;
+  width: 100%;
+}
