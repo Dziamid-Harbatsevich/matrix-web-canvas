@@ -8,9 +8,13 @@ let lastTime = 0;
 
 // Matrix configuration
 const fontSize = 16;
+const fadeSpeed = 0.65; // Alpha lost per second
 const chars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
 let columns = 0;
+let rows = 0;
 let drops = [];
+let grid = [];
 
 const pointer = {
   x: 0,
@@ -18,6 +22,54 @@ const pointer = {
   isDown: false,
   isActive: false
 };
+
+function randomChar() {
+  return chars[Math.floor(Math.random() * chars.length)];
+}
+
+/**
+ * Encapsulates a single Matrix grid cell's symbol, fade lifecycle,
+ * and randomized mutation delay (some cells mutate fast, others rarely).
+ */
+function createCell() {
+  let char = randomChar();
+  let alpha = 0;
+  let isHead = false;
+
+  // Power-curve distribution: most cells mutate rarely (1.5s–6s), a few mutate fast (0.12s–0.4s)
+  const rollMutationDelay = () => 0.12 + Math.pow(Math.random(), 3) * 5.5;
+  let mutateTimer = rollMutationDelay();
+
+  return {
+    get char() { return char; },
+    get alpha() { return alpha; },
+    get isHead() { return isHead; },
+
+    activate(asHead = false) {
+      if (alpha === 0) {
+        char = randomChar();
+        mutateTimer = rollMutationDelay();
+      }
+      alpha = 1;
+      isHead = asHead;
+    },
+
+    update(dt, keepHead = false) {
+      if (alpha <= 0) return;
+
+      alpha = Math.max(0, alpha - fadeSpeed * dt);
+      if (!keepHead) isHead = false;
+
+      if (alpha === 0) return;
+
+      mutateTimer -= dt;
+      if (mutateTimer <= 0) {
+        char = randomChar();
+        mutateTimer = rollMutationDelay();
+      }
+    }
+  };
+}
 
 function updatePointer(e) {
   const rect = canvas.getBoundingClientRect();
@@ -59,20 +111,22 @@ function resize() {
   canvas.height = Math.floor(height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Recalculate columns while preserving existing drops on resize
   const newColumns = Math.ceil(width / fontSize);
+  const newRows = Math.ceil(height / fontSize);
   const newDrops = new Array(newColumns);
+  const newGrid = new Array(newColumns);
 
-  for (let i = 0; i < newColumns; i++) {
-    newDrops[i] = i < drops.length ? drops[i] : Math.random() * -(height / fontSize);
+  for (let c = 0; c < newColumns; c++) {
+    newDrops[c] = c < drops.length ? drops[c] : Math.random() * -newRows;
+    newGrid[c] = Array.from({ length: newRows }, (_, r) => {
+      return grid[c]?.[r] ?? createCell();
+    });
   }
 
   columns = newColumns;
+  rows = newRows;
   drops = newDrops;
-
-  // Fill solid black background on initial load or resize
-  ctx.fillStyle = '#000000';
-  ctx.fillRect(0, 0, width, height);
+  grid = newGrid;
 }
 
 function init() {
@@ -80,60 +134,72 @@ function init() {
   pointer.y = height / 2;
 
   columns = Math.ceil(width / fontSize);
-  drops = Array.from({ length: columns }, () => Math.random() * -(height / fontSize));
-
-  ctx.fillStyle = '#000000';
-  ctx.fillRect(0, 0, width, height);
+  rows = Math.ceil(height / fontSize);
+  drops = Array.from({ length: columns }, () => Math.random() * -rows);
+  grid = Array.from({ length: columns }, () =>
+    Array.from({ length: rows }, () => createCell())
+  );
 }
 
 function update(dt) {
-  const baseSpeed = pointer.isDown ? 36 : 18; // Rows per second (hold click/touch for hyper-speed)
+  const baseSpeed = pointer.isDown ? 32 : 16; // Rows per second
 
-  for (let i = 0; i < columns; i++) {
-    drops[i] += baseSpeed * dt;
+  for (let c = 0; c < columns; c++) {
+    const prevRow = Math.floor(drops[c]);
+    drops[c] += baseSpeed * dt;
+    const currRow = Math.floor(drops[c]);
+
+    // Update fade and independent symbol mutation timer for each cell
+    for (let r = 0; r < rows; r++) {
+      grid[c][r].update(dt, r === currRow);
+    }
+
+    // Activate newly entered row(s) as the drop moves down
+    if (currRow > prevRow) {
+      for (let r = Math.max(0, prevRow + 1); r <= Math.min(rows - 1, currRow); r++) {
+        grid[c][r].activate(r === currRow);
+      }
+    }
 
     // Reset drop to top randomly after passing the bottom edge
-    if (drops[i] * fontSize > height && Math.random() > 0.975) {
-      drops[i] = 0;
+    if (currRow >= rows && Math.random() > 0.975) {
+      drops[c] = 0;
     }
   }
 }
 
 function draw() {
-  // Semi-transparent black overlay creates the fading trail effect
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+  ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, width, height);
 
   ctx.font = `bold ${fontSize}px monospace`;
   ctx.textBaseline = 'top';
 
-  for (let i = 0; i < columns; i++) {
-    const x = i * fontSize;
-    const y = Math.floor(drops[i]) * fontSize;
+  for (let c = 0; c < columns; c++) {
+    const x = c * fontSize;
 
-    if (y < -fontSize) continue;
+    for (let r = 0; r < rows; r++) {
+      const cell = grid[c][r];
+      if (cell.alpha <= 0) continue;
 
-    const char = chars[Math.floor(Math.random() * chars.length)];
+      const y = r * fontSize;
+      const dist = pointer.isActive ? Math.hypot(x - pointer.x, y - pointer.y) : Infinity;
 
-    // Highlight characters near the pointer in bright white-green
-    const dx = x - pointer.x;
-    const dy = y - pointer.y;
-    const dist = Math.hypot(dx, dy);
+      if (dist < 90) {
+        ctx.fillStyle = `rgba(209, 250, 229, ${cell.alpha})`;
+      } else if (cell.isHead) {
+        ctx.fillStyle = `rgba(187, 247, 208, ${cell.alpha})`;
+      } else {
+        ctx.fillStyle = `rgba(0, 255, 65, ${cell.alpha})`;
+      }
 
-    if (pointer.isActive && dist < 90) {
-      ctx.fillStyle = '#d1fae5';
-    } else if (Math.random() > 0.92) {
-      ctx.fillStyle = '#86efac'; // Occasional bright leading glint
-    } else {
-      ctx.fillStyle = '#00ff41'; // Classic Matrix green
+      ctx.fillText(cell.char, x, y);
     }
-
-    ctx.fillText(char, x, y);
   }
 }
 
 function loop(timestamp) {
-  const dt = Math.min((timestamp - lastTime) / 2000, 0.1);
+  const dt = Math.min((timestamp - lastTime) / 3000, 0.1);
   lastTime = timestamp;
 
   update(dt);
@@ -142,7 +208,7 @@ function loop(timestamp) {
 }
 
 window.addEventListener('resize', resize);
-document.getElementById('reset-btn')?.addEventListener('click', init);
+document.getElementById('action-btn')?.addEventListener('click', init);
 
 resize();
 init();
