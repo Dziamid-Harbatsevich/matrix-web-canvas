@@ -1,15 +1,17 @@
 export const CONFIG = {
-  fadeSpeed: 0.65,
+  fadeSpeed: 0.22,     // Alpha lost per second (~4.5s full trail decay)
   minColSpeed: 0.55,
-  speedRange: 0.9,
+  speedRange: 0.9,     // Max column speed = 1.45x
+  rippleSpeed: 140,    // Expanding shockwave speed in px/sec
+  minVisibleAlpha: 0.015,
   chars: 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 };
 
 export const SPEED_PRESETS = [
-  { label: '1x', value: 16 },
-  { label: '1.5x', value: 24 },
-  { label: '2x', value: 32 },
-  { label: '0.5x', value: 8 }
+  { label: '1x',   value: 5.4 },
+  { label: '1.5x', value: 8.1 },
+  { label: '2x',   value: 10.8 },
+  { label: '0.5x', value: 2.7 }
 ];
 
 export const DENSITY_PRESETS = [
@@ -17,7 +19,7 @@ export const DENSITY_PRESETS = [
   { label: 'Dense (12px)',  size: 12 },
   { label: 'Ultra (10px)',  size: 10 },
   { label: 'Large (18px)',  size: 18 },
-  { label: 'XLarge (22px)',  size: 22 },
+  { label: 'XLarge (22px)', size: 22 }
 ];
 
 export const THEMES = [

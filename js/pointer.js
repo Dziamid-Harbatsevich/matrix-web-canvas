@@ -1,4 +1,6 @@
-export function createPointerController(canvas, getViewportSize) {
+import { CONFIG } from './config.js';
+
+export function createPointerController(canvas, getViewportSize, onCanvasInteract) {
   const pointer = {
     x: 0,
     y: 0,
@@ -19,6 +21,7 @@ export function createPointerController(canvas, getViewportSize) {
     canvas.setPointerCapture(e.pointerId);
     pointer.isDown = true;
     updatePointer(e);
+    onCanvasInteract?.();
 
     const { width, height } = getViewportSize();
     ripples.push({
@@ -26,7 +29,7 @@ export function createPointerController(canvas, getViewportSize) {
       y: pointer.y,
       radius: 0,
       maxRadius: Math.max(width, height) * 0.45,
-      speed: 360,
+      speed: CONFIG.rippleSpeed,
       strength: 1
     });
   });
