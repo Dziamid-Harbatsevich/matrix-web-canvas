@@ -4,10 +4,11 @@ const ctx = canvas.getContext('2d');
 
 let width = 0;
 let height = 0;
+let offsetX = 0;
 let lastTime = 0;
 
 // Matrix configuration
-const fontSize = 16;
+const fontSize = 14;
 const fadeSpeed = 0.65; // Alpha lost per second
 const chars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -111,8 +112,10 @@ function resize() {
   canvas.height = Math.floor(height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const newColumns = Math.ceil(width / fontSize);
+  const newColumns = Math.max(1, Math.floor(width / fontSize));
   const newRows = Math.ceil(height / fontSize);
+  offsetX = (width - newColumns * fontSize) / 2;
+
   const newDrops = new Array(newColumns);
   const newGrid = new Array(newColumns);
 
@@ -133,8 +136,10 @@ function init() {
   pointer.x = width / 2;
   pointer.y = height / 2;
 
-  columns = Math.ceil(width / fontSize);
+  columns = Math.max(1, Math.floor(width / fontSize));
   rows = Math.ceil(height / fontSize);
+  offsetX = (width - columns * fontSize) / 2;
+
   drops = Array.from({ length: columns }, () => Math.random() * -rows);
   grid = Array.from({ length: columns }, () =>
     Array.from({ length: rows }, () => createCell())
@@ -174,16 +179,17 @@ function draw() {
 
   ctx.font = `bold ${fontSize}px monospace`;
   ctx.textBaseline = 'top';
+  ctx.textAlign = 'center';
 
   for (let c = 0; c < columns; c++) {
-    const x = c * fontSize;
+    const x = offsetX + c * fontSize + fontSize / 2;
 
     for (let r = 0; r < rows; r++) {
       const cell = grid[c][r];
       if (cell.alpha <= 0) continue;
 
       const y = r * fontSize;
-      const dist = pointer.isActive ? Math.hypot(x - pointer.x, y - pointer.y) : Infinity;
+      const dist = pointer.isActive ? Math.hypot(x - pointer.x, y + fontSize / 2 - pointer.y) : Infinity;
 
       if (dist < 90) {
         ctx.fillStyle = `rgba(209, 250, 229, ${cell.alpha})`;
