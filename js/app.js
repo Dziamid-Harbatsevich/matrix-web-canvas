@@ -4,6 +4,17 @@ import { createPointerController } from './pointer.js';
 import { initHud } from './hud.js';
 import { createRenderer } from './renderer.js';
 
+function syncSocialMetaUrls() {
+  const pageUrl = new URL('./', window.location.href).href;
+  const imageUrl = new URL('./images/og-preview.png', window.location.href).href;
+
+  document.querySelector('meta[property="og:url"]')?.setAttribute('content', pageUrl);
+  document.querySelector('meta[property="og:image"]')?.setAttribute('content', imageUrl);
+  document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', imageUrl);
+}
+
+syncSocialMetaUrls();
+
 const main = document.querySelector('main');
 const canvas = main.querySelector('canvas') || main.appendChild(document.createElement('canvas'));
 const drawScene = createRenderer(canvas.getContext('2d'));
