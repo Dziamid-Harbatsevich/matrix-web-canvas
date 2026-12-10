@@ -59,6 +59,7 @@ main {
 main > canvas {
   width: 100%;
   height: 100%;
+  touch-action: none; /* Prevents mobile swipe-to-refresh or page bounce while dragging */
 }
 
 header,
@@ -71,6 +72,7 @@ footer {
   align-items: center;
   justify-content: space-between;
   background: transparent;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   pointer-events: none; /* Lets mouse/touch events pass through empty areas to the canvas */
 }
 
@@ -84,7 +86,10 @@ footer > * {
    ========================================================================== */
 header {
   top: 0;
-  padding: 1rem 1.5rem;
+  padding: max(1rem, env(safe-area-inset-top))
+           max(1.5rem, env(safe-area-inset-right))
+           1rem
+           max(1.5rem, env(safe-area-inset-left));
 }
 
 .brand {
@@ -106,14 +111,17 @@ footer nav ul {
 
 header nav a,
 header nav button,
-footer nav a {
+footer nav a,
+footer nav button {
   color: var(--text-muted);
   text-decoration: none;
   font: inherit;
   background: none;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 header nav a,
@@ -123,8 +131,13 @@ header nav button {
 
 header nav a:hover,
 header nav button:hover,
-footer nav a:hover {
+header nav button[aria-expanded="true"],
+footer nav a:hover,
+footer nav button:hover,
+footer nav button[aria-expanded="true"] {
   color: var(--text-color);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.45);
 }
 
 /* ==========================================================================
@@ -132,32 +145,17 @@ footer nav a:hover {
    ========================================================================== */
 footer {
   bottom: 0;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem
+           max(1.5rem, env(safe-area-inset-right))
+           max(0.75rem, env(safe-area-inset-bottom))
+           max(1.5rem, env(safe-area-inset-left));
   font-size: 0.875rem;
   color: var(--text-muted);
 }
 
 /* ==========================================================================
-   6. Interactive HUD Controls & Panels
+   6. Interactive HUD Panels
    ========================================================================== */
-header,
-footer {
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-}
-
-header nav button {
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  border: 1px solid transparent;
-}
-
-header nav button:hover,
-header nav button[aria-expanded="true"] {
-  color: var(--text-color);
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(0, 0, 0, 0.45);
-}
-
 .hud-panel {
   position: fixed;
   top: 4.25rem;
@@ -171,6 +169,11 @@ header nav button[aria-expanded="true"] {
   backdrop-filter: blur(8px);
   color: var(--text-color);
   font-size: 0.875rem;
+}
+
+.hud-panel--bottom {
+  top: auto;
+  bottom: 3.5rem;
 }
 
 .hud-panel h2 {
@@ -210,4 +213,49 @@ header nav button[aria-expanded="true"] {
 .hud-panel > button[data-close-panel] {
   margin-top: 0.35rem;
   width: 100%;
+}
+
+/* ==========================================================================
+   7. Mobile Responsive Adjustments
+   ========================================================================== */
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.5rem;
+  }
+
+  header nav {
+    width: 100%;
+  }
+
+  header nav ul {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  header nav button {
+    padding: 0.4rem 0.65rem;
+  }
+
+  .hud-panel {
+    top: 5.5rem;
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+  }
+
+  .hud-panel--bottom {
+    top: auto;
+    bottom: 4.5rem;
+  }
+
+  footer {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    font-size: 0.8rem;
+  }
 }

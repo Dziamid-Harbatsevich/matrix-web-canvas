@@ -1,0 +1,103 @@
+import { SPEED_PRESETS, DENSITY_PRESETS, THEMES } from './config.js';
+
+export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onRedraw }) {
+  let speedIndex = 0;
+  let densityIndex = initialDensityIndex;
+  let themeIndex = 0;
+  let isPaused = false;
+
+  const aboutBtn = document.getElementById('about-btn');
+  const controlsBtn = document.getElementById('controls-btn');
+  const privacyBtn = document.getElementById('privacy-btn');
+  const resetBtn = document.getElementById('reset-btn');
+
+  const aboutPanel = document.getElementById('about-panel');
+  const controlsPanel = document.getElementById('controls-panel');
+  const privacyPanel = document.getElementById('privacy-panel');
+
+  const speedBtn = document.getElementById('speed-btn');
+  const densityBtn = document.getElementById('density-btn');
+  const themeBtn = document.getElementById('theme-btn');
+  const pauseBtn = document.getElementById('pause-btn');
+
+  if (densityBtn) {
+    densityBtn.textContent = DENSITY_PRESETS[densityIndex].label;
+  }
+
+  function closeAllPanels() {
+    if (aboutPanel) aboutPanel.hidden = true;
+    if (controlsPanel) controlsPanel.hidden = true;
+    if (privacyPanel) privacyPanel.hidden = true;
+    aboutBtn?.setAttribute('aria-expanded', 'false');
+    controlsBtn?.setAttribute('aria-expanded', 'false');
+    privacyBtn?.setAttribute('aria-expanded', 'false');
+  }
+
+  function togglePanel(panel, triggerBtn) {
+    if (!panel || !triggerBtn) return;
+    const willOpen = panel.hidden;
+    closeAllPanels();
+    if (willOpen) {
+      panel.hidden = false;
+      triggerBtn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  function togglePause() {
+    isPaused = !isPaused;
+    if (pauseBtn) {
+      pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+      pauseBtn.setAttribute('aria-pressed', String(isPaused));
+    }
+  }
+
+  aboutBtn?.addEventListener('click', () => togglePanel(aboutPanel, aboutBtn));
+  controlsBtn?.addEventListener('click', () => togglePanel(controlsPanel, controlsBtn));
+  privacyBtn?.addEventListener('click', () => togglePanel(privacyPanel, privacyBtn));
+
+  document.querySelectorAll('[data-close-panel]').forEach((btn) => {
+    btn.addEventListener('click', closeAllPanels);
+  });
+
+  speedBtn?.addEventListener('click', () => {
+    speedIndex = (speedIndex + 1) % SPEED_PRESETS.length;
+    speedBtn.textContent = SPEED_PRESETS[speedIndex].label;
+  });
+
+  densityBtn?.addEventListener('click', () => {
+    densityIndex = (densityIndex + 1) % DENSITY_PRESETS.length;
+    const preset = DENSITY_PRESETS[densityIndex];
+    densityBtn.textContent = preset.label;
+    onDensityChange(preset.size);
+    if (isPaused) onRedraw();
+  });
+
+  themeBtn?.addEventListener('click', () => {
+    themeIndex = (themeIndex + 1) % THEMES.length;
+    themeBtn.textContent = THEMES[themeIndex].name;
+    if (isPaused) onRedraw();
+  });
+
+  pauseBtn?.addEventListener('click', togglePause);
+
+  resetBtn?.addEventListener('click', () => {
+    onReset();
+    if (isPaused) onRedraw();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') {
+      e.preventDefault();
+      togglePause();
+    } else if (e.code === 'Escape') {
+      closeAllPanels();
+    }
+  });
+
+  return {
+    get speed() { return SPEED_PRESETS[speedIndex].value; },
+    get fontSize() { return DENSITY_PRESETS[densityIndex].size; },
+    get theme() { return THEMES[themeIndex]; },
+    get isPaused() { return isPaused; }
+  };
+}

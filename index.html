@@ -47,7 +47,7 @@
     </div>
     <div class="hud-control-row">
       <span>Density</span>
-      <button type="button" id="density-btn">Normal (16px)</button>
+      <button type="button" id="density-btn">Normal (14px)</button>
     </div>
     <div class="hud-control-row">
       <span>Theme</span>
@@ -60,6 +60,12 @@
     <button type="button" data-close-panel>Close</button>
   </aside>
 
+  <aside id="privacy-panel" class="hud-panel hud-panel--bottom" hidden>
+    <h2>Privacy</h2>
+    <p>This app runs 100% locally in your browser. No cookies, analytics, or personal data are collected or transmitted.</p>
+    <button type="button" data-close-panel>Close</button>
+  </aside>
+
   <main>
     <canvas></canvas>
   </main>
@@ -69,7 +75,7 @@
 
     <nav aria-label="Footer">
       <ul>
-        <li><a href="#privacy">Privacy</a></li>
+        <li><button type="button" id="privacy-btn" aria-expanded="false" aria-controls="privacy-panel">Privacy</button></li>
         <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>
       </ul>
     </nav>
