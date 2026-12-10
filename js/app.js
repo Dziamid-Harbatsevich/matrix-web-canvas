@@ -89,6 +89,8 @@ const hud = initHud({
   onScreenshot: captureOgPreview
 });
 
+fontSize = hud.fontSize;
+
 function resize(force = false) {
   const nextWidth = main.clientWidth;
   const nextHeight = main.clientHeight;
