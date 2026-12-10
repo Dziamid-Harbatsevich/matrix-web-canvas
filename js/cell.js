@@ -1,47 +1,89 @@
 import { CONFIG } from './config.js';
 
-export function randomChar() {
-  return CONFIG.chars[Math.floor(Math.random() * CONFIG.chars.length)];
+export function randomCharIndex() {
+  return Math.floor(Math.random() * CONFIG.chars.length);
 }
 
 export function randomColumnSpeed() {
   return CONFIG.minColSpeed + Math.random() * CONFIG.speedRange;
 }
 
-export function createCell() {
-  let char = randomChar();
-  let alpha = 0;
-  let isHead = false;
+// Skewed cubic curve: rare fast flickers (~0.36s) vs mostly steady glyphs (up to ~16.5s)
+function rollMutationDelay() {
+  return 0.36 + Math.pow(Math.random(), 3) * 16.5;
+}
 
-  const rollMutationDelay = () => 0.12 + Math.pow(Math.random(), 3) * 5.5;
-  let mutateTimer = rollMutationDelay();
+export function createGridState(cols, rows, prevState = null) {
+  const size = cols * rows;
+  const charIndices = new Uint16Array(size);
+  const alphas = new Float32Array(size);
+  const mutateTimers = new Float32Array(size);
+  const isHead = new Uint8Array(size);
+
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      const idx = c * rows + r;
+
+      if (prevState && c < prevState.cols && r < prevState.rows) {
+        const prevIdx = c * prevState.rows + r;
+        charIndices[idx] = prevState.charIndices[prevIdx];
+        alphas[idx] = prevState.alphas[prevIdx];
+        mutateTimers[idx] = prevState.mutateTimers[prevIdx];
+        isHead[idx] = prevState.isHead[prevIdx];
+      } else {
+        charIndices[idx] = randomCharIndex();
+        alphas[idx] = 0;
+        mutateTimers[idx] = rollMutationDelay();
+        isHead[idx] = 0;
+      }
+    }
+  }
 
   return {
-    get char() { return char; },
-    get alpha() { return alpha; },
-    get isHead() { return isHead; },
+    cols,
+    rows,
+    charIndices,
+    alphas,
+    mutateTimers,
+    isHead,
 
-    activate(asHead = false) {
-      if (alpha === 0) {
-        char = randomChar();
-        mutateTimer = rollMutationDelay();
+    activate(col, row, asHead = false) {
+      const idx = col * rows + row;
+      if (alphas[idx] <= 0) {
+        charIndices[idx] = randomCharIndex();
+        mutateTimers[idx] = rollMutationDelay();
       }
-      alpha = 1;
-      isHead = asHead;
+      alphas[idx] = 1;
+      isHead[idx] = asHead ? 1 : 0;
     },
 
-    update(dt, keepHead = false) {
-      if (alpha <= 0) return;
+    updateColumn(col, dt, activeHeadRow) {
+      const offset = col * rows;
+      const fadeStep = CONFIG.fadeSpeed * dt;
+      const charCount = CONFIG.chars.length;
 
-      alpha = Math.max(0, alpha - CONFIG.fadeSpeed * dt);
-      if (!keepHead) isHead = false;
+      for (let r = 0; r < rows; r++) {
+        const idx = offset + r;
+        const a = alphas[idx];
+        if (a <= 0) continue;
 
-      if (alpha === 0) return;
+        const nextAlpha = a - fadeStep;
+        if (nextAlpha <= 0) {
+          alphas[idx] = 0;
+          isHead[idx] = 0;
+          continue;
+        }
 
-      mutateTimer -= dt;
-      if (mutateTimer <= 0) {
-        char = randomChar();
-        mutateTimer = rollMutationDelay();
+        alphas[idx] = nextAlpha;
+        if (r !== activeHeadRow) isHead[idx] = 0;
+
+        const nextTimer = mutateTimers[idx] - dt;
+        if (nextTimer <= 0) {
+          charIndices[idx] = Math.floor(Math.random() * charCount);
+          mutateTimers[idx] = rollMutationDelay();
+        } else {
+          mutateTimers[idx] = nextTimer;
+        }
       }
     }
   };
