@@ -207,6 +207,7 @@ function update(dt) {
 
 function draw() {
   const theme = themes[themeIndex];
+  const hoverRadius = fontSize * 5.5;
 
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, width, height);
@@ -228,9 +229,10 @@ function draw() {
       const y = r * fontSize;
       const dist = pointer.isActive ? Math.hypot(x - pointer.x, y + fontSize / 2 - pointer.y) : Infinity;
 
-      const finalAlpha = dist < 90 ? cell.alpha : cell.alpha * depthBrightness;
+      const isHovered = dist < hoverRadius;
+      const finalAlpha = isHovered ? cell.alpha : cell.alpha * depthBrightness;
 
-      if (dist < 90) {
+      if (isHovered) {
         ctx.fillStyle = `rgba(${theme.hover}, ${finalAlpha})`;
       } else if (cell.isHead) {
         ctx.fillStyle = `rgba(${theme.head}, ${finalAlpha})`;
