@@ -13,6 +13,7 @@ export function initHud({
   let themeIndex = 0;
   let isPaused = false;
   let isStatsVisible = false;
+  let lastTriggerBtn = null;
 
   const aboutBtn = document.getElementById('about-btn');
   const controlsBtn = document.getElementById('controls-btn');
@@ -44,22 +45,28 @@ export function initHud({
     densityBtn.textContent = DENSITY_PRESETS[densityIndex].label;
   }
 
-  function closeAllPanels() {
+  function closeAllPanels(restoreFocus = false) {
     if (aboutPanel) aboutPanel.hidden = true;
     if (controlsPanel) controlsPanel.hidden = true;
     if (privacyPanel) privacyPanel.hidden = true;
     aboutBtn?.setAttribute('aria-expanded', 'false');
     controlsBtn?.setAttribute('aria-expanded', 'false');
     privacyBtn?.setAttribute('aria-expanded', 'false');
+
+    if (restoreFocus && lastTriggerBtn) {
+      lastTriggerBtn.focus();
+    }
+    lastTriggerBtn = null;
   }
 
   function togglePanel(panel, triggerBtn) {
     if (!panel || !triggerBtn) return;
     const willOpen = panel.hidden;
-    closeAllPanels();
+    closeAllPanels(false);
     if (willOpen) {
       panel.hidden = false;
       triggerBtn.setAttribute('aria-expanded', 'true');
+      lastTriggerBtn = triggerBtn;
     }
   }
 
@@ -76,7 +83,7 @@ export function initHud({
   privacyBtn?.addEventListener('click', () => togglePanel(privacyPanel, privacyBtn));
 
   document.querySelectorAll('[data-close-panel]').forEach((btn) => {
-    btn.addEventListener('click', closeAllPanels);
+    btn.addEventListener('click', () => closeAllPanels(true));
   });
 
   speedBtn?.addEventListener('click', () => {
@@ -125,8 +132,8 @@ export function initHud({
     if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') {
       e.preventDefault();
       togglePause();
-    } else if (e.code === 'Escape') {
-      closeAllPanels();
+    } else if (e.code === 'Escape' && lastTriggerBtn) {
+      closeAllPanels(true);
     }
   });
 
@@ -141,6 +148,6 @@ export function initHud({
         statsHud.textContent = `${fps} FPS · ${workMs.toFixed(2)} ms · ${activeCells} cells`;
       }
     },
-    closeAllPanels
+    closeAllPanels: () => closeAllPanels(false)
   };
 }
