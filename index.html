@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matrix Welcomes You!</title>
+  <meta name="description" content="A concise summary of the page content.">
+
+  <!-- Favicons & App Icons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <header>
+    <a href="/" class="brand" aria-label="Home">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+      </svg>
+      <span>Matrix Welcomes You!</span>
+    </a>
+
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#controls">Controls</a></li>
+        <li><button type="button" id="reset-btn">Reset</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <canvas></canvas>
+  </main>
+
+  <footer>
+    <p class="footer-meta">&copy; 2026 Project Title</p>
+
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <!-- Scripts (deferred by default with type="module" or explicit defer) -->
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

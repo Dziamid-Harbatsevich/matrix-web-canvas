@@ -1,0 +1,138 @@
+/* ==========================================================================
+   1. Custom Properties (Theme & Layout)
+   ========================================================================== */
+:root {
+  --bg-color: #000000;
+  --text-color: #f5f5f5;
+  --text-muted: rgba(255, 255, 255, 0.6);
+  --accent-color: #3b82f6;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ==========================================================================
+   2. Reset & Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+}
+
+/* ==========================================================================
+   3. Full-Bleed Canvas & Floating HUD Shell
+   ========================================================================== */
+body {
+  position: relative;
+  height: 100dvh;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+main > canvas {
+  width: 100%;
+  height: 100%;
+}
+
+header,
+footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  pointer-events: none; /* Lets mouse/touch events pass through empty areas to the canvas */
+}
+
+header > *,
+footer > * {
+  pointer-events: auto; /* Re-enables clicks on buttons, links, and controls */
+}
+
+/* ==========================================================================
+   4. Header & Navigation
+   ========================================================================== */
+header {
+  top: 0;
+  padding: 1rem 1.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-color);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+header nav ul,
+footer nav ul {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  list-style: none;
+}
+
+header nav a,
+header nav button,
+footer nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+header nav a,
+header nav button {
+  font-size: 0.9rem;
+}
+
+header nav a:hover,
+header nav button:hover,
+footer nav a:hover {
+  color: var(--text-color);
+}
+
+/* ==========================================================================
+   5. Footer
+   ========================================================================== */
+footer {
+  bottom: 0;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
