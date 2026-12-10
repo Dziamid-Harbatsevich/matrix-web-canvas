@@ -8,7 +8,6 @@ let offsetX = 0;
 let lastTime = 0;
 
 // Matrix configuration
-const fontSize = 16;
 const fadeSpeed = 0.65;
 const minColSpeed = 0.55;
 const speedRange = 0.9; // Max column speed = minColSpeed + speedRange (1.45)
@@ -21,6 +20,14 @@ const speedPresets = [
   { label: '0.5x', value: 8 }
 ];
 
+const densityPresets = [
+  { label: 'Normal (14px)', size: 14 },
+  { label: 'Dense (11px)',  size: 11 },
+  { label: 'Ultra (9px)',  size: 9 },
+  { label: 'Large (18px)',  size: 18 },
+  { label: 'XXLarge (20px)',  size: 20 }
+];
+
 const themes = [
   { name: 'Matrix',  trail: '0, 255, 65',   head: '187, 247, 208', hover: '209, 250, 229' },
   { name: 'Cyber',   trail: '56, 189, 248', head: '224, 242, 254', hover: '255, 255, 255' },
@@ -29,7 +36,9 @@ const themes = [
 ];
 
 let speedIndex = 0;
+let densityIndex = 0;
 let themeIndex = 0;
+let fontSize = densityPresets[densityIndex].size;
 let isPaused = false;
 
 let columns = 0;
@@ -209,7 +218,6 @@ function draw() {
   for (let c = 0; c < columns; c++) {
     const x = offsetX + c * fontSize + fontSize / 2;
 
-    // Normalize column speed (0..1) and map to a 0.45..1.0 brightness scale
     const speedFactor = (columnSpeeds[c] - minColSpeed) / speedRange;
     const depthBrightness = 0.45 + speedFactor * 0.55;
 
@@ -220,7 +228,6 @@ function draw() {
       const y = r * fontSize;
       const dist = pointer.isActive ? Math.hypot(x - pointer.x, y + fontSize / 2 - pointer.y) : Infinity;
 
-      // Pointer spotlight lifts distant glyphs to full brightness; normal cells scale with depth
       const finalAlpha = dist < 90 ? cell.alpha : cell.alpha * depthBrightness;
 
       if (dist < 90) {
@@ -257,6 +264,7 @@ const aboutPanel = document.getElementById('about-panel');
 const controlsPanel = document.getElementById('controls-panel');
 
 const speedBtn = document.getElementById('speed-btn');
+const densityBtn = document.getElementById('density-btn');
 const themeBtn = document.getElementById('theme-btn');
 const pauseBtn = document.getElementById('pause-btn');
 
@@ -295,6 +303,15 @@ document.querySelectorAll('[data-close-panel]').forEach((btn) => {
 speedBtn?.addEventListener('click', () => {
   speedIndex = (speedIndex + 1) % speedPresets.length;
   speedBtn.textContent = speedPresets[speedIndex].label;
+});
+
+densityBtn?.addEventListener('click', () => {
+  densityIndex = (densityIndex + 1) % densityPresets.length;
+  const preset = densityPresets[densityIndex];
+  fontSize = preset.size;
+  densityBtn.textContent = preset.label;
+  resize();
+  if (isPaused) draw();
 });
 
 themeBtn?.addEventListener('click', () => {
