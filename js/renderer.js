@@ -26,7 +26,7 @@ export function createRenderer(ctx) {
 
     atlasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     atlasCtx.clearRect(0, 0, charCount * logicalSlot, 3 * logicalSlot);
-    atlasCtx.font = `bold ${fontSize}px monospace`;
+    atlasCtx.font = `bold ${fontSize}px ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK JP", monospace`;
     atlasCtx.textBaseline = 'middle';
     atlasCtx.textAlign = 'center';
 
