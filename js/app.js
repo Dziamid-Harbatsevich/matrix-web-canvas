@@ -10,6 +10,8 @@ let lastTime = 0;
 // Matrix configuration
 const fontSize = 16;
 const fadeSpeed = 0.65;
+const minColSpeed = 0.55;
+const speedRange = 0.9; // Max column speed = minColSpeed + speedRange (1.45)
 const chars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 const speedPresets = [
@@ -48,7 +50,7 @@ function randomChar() {
 }
 
 function randomColumnSpeed() {
-  return 0.55 + Math.random() * 0.9; // Ranges from 0.55x (distant) to 1.45x (foreground)
+  return minColSpeed + Math.random() * speedRange;
 }
 
 function createCell() {
@@ -207,6 +209,10 @@ function draw() {
   for (let c = 0; c < columns; c++) {
     const x = offsetX + c * fontSize + fontSize / 2;
 
+    // Normalize column speed (0..1) and map to a 0.45..1.0 brightness scale
+    const speedFactor = (columnSpeeds[c] - minColSpeed) / speedRange;
+    const depthBrightness = 0.45 + speedFactor * 0.55;
+
     for (let r = 0; r < rows; r++) {
       const cell = grid[c][r];
       if (cell.alpha <= 0) continue;
@@ -214,12 +220,15 @@ function draw() {
       const y = r * fontSize;
       const dist = pointer.isActive ? Math.hypot(x - pointer.x, y + fontSize / 2 - pointer.y) : Infinity;
 
+      // Pointer spotlight lifts distant glyphs to full brightness; normal cells scale with depth
+      const finalAlpha = dist < 90 ? cell.alpha : cell.alpha * depthBrightness;
+
       if (dist < 90) {
-        ctx.fillStyle = `rgba(${theme.hover}, ${cell.alpha})`;
+        ctx.fillStyle = `rgba(${theme.hover}, ${finalAlpha})`;
       } else if (cell.isHead) {
-        ctx.fillStyle = `rgba(${theme.head}, ${cell.alpha})`;
+        ctx.fillStyle = `rgba(${theme.head}, ${finalAlpha})`;
       } else {
-        ctx.fillStyle = `rgba(${theme.trail}, ${cell.alpha})`;
+        ctx.fillStyle = `rgba(${theme.trail}, ${finalAlpha})`;
       }
 
       ctx.fillText(cell.char, x, y);
