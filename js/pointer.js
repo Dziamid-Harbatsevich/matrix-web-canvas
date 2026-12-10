@@ -60,6 +60,11 @@ export function createPointerController(canvas, getViewportSize) {
     }
   }
 
+  window.addEventListener('blur', () => {
+    pointer.isDown = false;
+    pointer.isActive = false;
+  });
+
   function reset() {
     const { width, height } = getViewportSize();
     pointer.x = width / 2;

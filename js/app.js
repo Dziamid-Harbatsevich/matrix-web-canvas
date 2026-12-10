@@ -6,7 +6,7 @@ import { createRenderer } from './renderer.js';
 
 const main = document.querySelector('main');
 const canvas = main.querySelector('canvas') || main.appendChild(document.createElement('canvas'));
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false });
 const drawScene = createRenderer(ctx);
 
 function syncSocialMetaUrls() {
@@ -32,6 +32,10 @@ let columns = 0, rows = 0;
 let drops = [], columnSpeeds = [];
 let gridState = null;
 
+let frameCount = 0;
+let fpsSampleStart = 0;
+let workTimeAccum = 0;
+
 const pointerCtrl = createPointerController(
   canvas,
   () => ({ width, height }),
@@ -44,13 +48,15 @@ const render = () => drawScene({
 });
 
 function captureOgPreview() {
+  render(); // Guarantee fresh frame buffer before capture
+
   const targetW = 1200;
   const targetH = 630;
   const exportCanvas = document.createElement('canvas');
   exportCanvas.width = targetW;
   exportCanvas.height = targetH;
 
-  const exportCtx = exportCanvas.getContext('2d');
+  const exportCtx = exportCanvas.getContext('2d', { alpha: false });
   exportCtx.fillStyle = '#000000';
   exportCtx.fillRect(0, 0, targetW, targetH);
 
@@ -147,10 +153,6 @@ function update(dt) {
   pointerCtrl.updateRipples(dt);
 }
 
-let frameCount = 0;
-let fpsSampleStart = 0;
-let workTimeAccum = 0;
-
 function loop(timestamp) {
   const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
   lastTime = timestamp;
@@ -183,9 +185,23 @@ function loop(timestamp) {
   requestAnimationFrame(loop);
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    const now = performance.now();
+    lastTime = now;
+    fpsSampleStart = now;
+    frameCount = 0;
+    workTimeAccum = 0;
+  }
+});
+
 const resizeObserver = new ResizeObserver(() => resize(false));
 resizeObserver.observe(main);
 
 resize(true);
 init();
-requestAnimationFrame((t) => { lastTime = t; fpsSampleStart = t; loop(t); });
+requestAnimationFrame((t) => {
+  lastTime = t;
+  fpsSampleStart = t;
+  loop(t);
+});
