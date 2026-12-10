@@ -147,10 +147,39 @@ function update(dt) {
   pointerCtrl.updateRipples(dt);
 }
 
+let frameCount = 0;
+let fpsSampleStart = 0;
+let workTimeAccum = 0;
+
 function loop(timestamp) {
   const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
   lastTime = timestamp;
-  if (!hud.isPaused) { update(dt); render(); }
+
+  if (!hud.isPaused) {
+    const t0 = hud.isStatsVisible ? performance.now() : 0;
+    update(dt);
+    render();
+
+    if (hud.isStatsVisible) {
+      workTimeAccum += performance.now() - t0;
+      frameCount++;
+
+      const elapsed = timestamp - fpsSampleStart;
+      if (elapsed >= 250) {
+        const fps = Math.round((frameCount * 1000) / elapsed);
+        const avgWorkMs = workTimeAccum / frameCount;
+        hud.updateStats(fps, avgWorkMs, columns * rows);
+        frameCount = 0;
+        workTimeAccum = 0;
+        fpsSampleStart = timestamp;
+      }
+    }
+  } else {
+    fpsSampleStart = timestamp;
+    frameCount = 0;
+    workTimeAccum = 0;
+  }
+
   requestAnimationFrame(loop);
 }
 
@@ -159,4 +188,4 @@ resizeObserver.observe(main);
 
 resize(true);
 init();
-requestAnimationFrame((t) => { lastTime = t; loop(t); });
+requestAnimationFrame((t) => { lastTime = t; fpsSampleStart = t; loop(t); });

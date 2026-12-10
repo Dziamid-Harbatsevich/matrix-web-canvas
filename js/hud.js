@@ -1,10 +1,18 @@
 import { SPEED_PRESETS, DENSITY_PRESETS, THEMES } from './config.js';
 
-export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onRedraw, onScreenshot }) {
-  let speedIndex = 0;
+export function initHud({
+  initialSpeedIndex = 0,
+  initialDensityIndex = 0,
+  onDensityChange,
+  onReset,
+  onRedraw,
+  onScreenshot
+}) {
+  let speedIndex = initialSpeedIndex;
   let densityIndex = initialDensityIndex;
   let themeIndex = 0;
   let isPaused = false;
+  let isStatsVisible = false;
 
   const aboutBtn = document.getElementById('about-btn');
   const controlsBtn = document.getElementById('controls-btn');
@@ -19,11 +27,17 @@ export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onR
   const densityBtn = document.getElementById('density-btn');
   const themeBtn = document.getElementById('theme-btn');
   const pauseBtn = document.getElementById('pause-btn');
+  const statsBtn = document.getElementById('stats-btn');
+  const statsHud = document.getElementById('stats-hud');
   const screenshotBtn = document.getElementById('screenshot-btn');
 
   const copyrightYearEl = document.getElementById('copyright-year');
   if (copyrightYearEl) {
     copyrightYearEl.textContent = String(new Date().getFullYear());
+  }
+
+  if (speedBtn) {
+    speedBtn.textContent = SPEED_PRESETS[speedIndex].label;
   }
 
   if (densityBtn) {
@@ -86,6 +100,13 @@ export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onR
 
   pauseBtn?.addEventListener('click', togglePause);
 
+  statsBtn?.addEventListener('click', () => {
+    isStatsVisible = !isStatsVisible;
+    statsBtn.textContent = isStatsVisible ? 'On' : 'Off';
+    statsBtn.setAttribute('aria-pressed', String(isStatsVisible));
+    if (statsHud) statsHud.hidden = !isStatsVisible;
+  });
+
   screenshotBtn?.addEventListener('click', () => {
     onScreenshot?.();
     const originalLabel = screenshotBtn.textContent;
@@ -113,6 +134,13 @@ export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onR
     get speed() { return SPEED_PRESETS[speedIndex].value; },
     get fontSize() { return DENSITY_PRESETS[densityIndex].size; },
     get theme() { return THEMES[themeIndex]; },
-    get isPaused() { return isPaused; }
+    get isPaused() { return isPaused; },
+    get isStatsVisible() { return isStatsVisible; },
+    updateStats(fps, workMs, activeCells) {
+      if (statsHud && isStatsVisible) {
+        statsHud.textContent = `${fps} FPS · ${workMs.toFixed(2)} ms · ${activeCells} cells`;
+      }
+    },
+    closeAllPanels
   };
 }

@@ -215,6 +215,30 @@ footer {
   width: 100%;
 }
 
+.stats-hud {
+  position: fixed;
+  top: calc(3.5rem + env(safe-area-inset-top));
+  left: max(1.5rem, env(safe-area-inset-left));
+  z-index: 15;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  color: var(--text-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .stats-hud {
+    top: calc(5.25rem + env(safe-area-inset-top));
+    left: 1rem;
+  }
+}
+
 /* ==========================================================================
    7. Mobile Responsive Adjustments
    ========================================================================== */
