@@ -21,6 +21,11 @@ export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onR
   const pauseBtn = document.getElementById('pause-btn');
   const screenshotBtn = document.getElementById('screenshot-btn');
 
+  const copyrightYearEl = document.getElementById('copyright-year');
+  if (copyrightYearEl) {
+    copyrightYearEl.textContent = String(new Date().getFullYear());
+  }
+
   if (densityBtn) {
     densityBtn.textContent = DENSITY_PRESETS[densityIndex].label;
   }
