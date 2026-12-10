@@ -6,6 +6,7 @@ import { createRenderer } from './renderer.js';
 
 const main = document.querySelector('main');
 const canvas = main.querySelector('canvas') || main.appendChild(document.createElement('canvas'));
+canvas.tabIndex = -1;
 const ctx = canvas.getContext('2d', { alpha: false });
 const drawScene = createRenderer(ctx);
 

@@ -219,12 +219,18 @@ export function initHud({
     if (isPaused) onRedraw();
   });
 
+  const canvas = document.querySelector('main canvas');
+
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') {
       e.preventDefault();
       togglePause();
-    } else if (e.code === 'Escape' && lastTriggerBtn) {
-      closeAllPanels(true);
+    } else if (e.code === 'Escape') {
+      if (lastTriggerBtn) {
+        closeAllPanels(true);
+      } else if (canvas && document.activeElement !== canvas) {
+        canvas.focus();
+      }
     }
   });
 
