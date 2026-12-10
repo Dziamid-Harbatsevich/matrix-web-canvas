@@ -31,19 +31,37 @@ export function initHud({
   const statsBtn = document.getElementById('stats-btn');
   const statsHud = document.getElementById('stats-hud');
   const screenshotBtn = document.getElementById('screenshot-btn');
+  const defaultsBtn = document.getElementById('defaults-btn');
 
   const copyrightYearEl = document.getElementById('copyright-year');
   if (copyrightYearEl) {
     copyrightYearEl.textContent = String(new Date().getFullYear());
   }
 
-  if (speedBtn) {
-    speedBtn.textContent = SPEED_PRESETS[speedIndex].label;
+  function syncControlLabels() {
+    if (speedBtn) {
+      speedBtn.textContent = SPEED_PRESETS[speedIndex].label;
+    }
+    if (densityBtn) {
+      densityBtn.textContent = DENSITY_PRESETS[densityIndex].label;
+    }
+    if (themeBtn) {
+      themeBtn.textContent = THEMES[themeIndex].name;
+    }
+    if (pauseBtn) {
+      pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+      pauseBtn.setAttribute('aria-pressed', String(isPaused));
+    }
+    if (statsBtn) {
+      statsBtn.textContent = isStatsVisible ? 'On' : 'Off';
+      statsBtn.setAttribute('aria-pressed', String(isStatsVisible));
+    }
+    if (statsHud) {
+      statsHud.hidden = !isStatsVisible;
+    }
   }
 
-  if (densityBtn) {
-    densityBtn.textContent = DENSITY_PRESETS[densityIndex].label;
-  }
+  syncControlLabels();
 
   function closeAllPanels(restoreFocus = false) {
     if (aboutPanel) aboutPanel.hidden = true;
@@ -72,10 +90,24 @@ export function initHud({
 
   function togglePause() {
     isPaused = !isPaused;
-    if (pauseBtn) {
-      pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
-      pauseBtn.setAttribute('aria-pressed', String(isPaused));
+    syncControlLabels();
+  }
+
+  function restoreDefaults() {
+    const densityChanged = densityIndex !== initialDensityIndex;
+
+    speedIndex = initialSpeedIndex;
+    densityIndex = initialDensityIndex;
+    themeIndex = 0;
+    isPaused = false;
+    isStatsVisible = false;
+
+    syncControlLabels();
+
+    if (densityChanged) {
+      onDensityChange(DENSITY_PRESETS[densityIndex].size);
     }
+    onRedraw();
   }
 
   aboutBtn?.addEventListener('click', () => togglePanel(aboutPanel, aboutBtn));
@@ -109,9 +141,7 @@ export function initHud({
 
   statsBtn?.addEventListener('click', () => {
     isStatsVisible = !isStatsVisible;
-    statsBtn.textContent = isStatsVisible ? 'On' : 'Off';
-    statsBtn.setAttribute('aria-pressed', String(isStatsVisible));
-    if (statsHud) statsHud.hidden = !isStatsVisible;
+    syncControlLabels();
   });
 
   screenshotBtn?.addEventListener('click', () => {
@@ -120,6 +150,15 @@ export function initHud({
     screenshotBtn.textContent = 'Saved!';
     setTimeout(() => {
       screenshotBtn.textContent = originalLabel;
+    }, 1200);
+  });
+
+  defaultsBtn?.addEventListener('click', () => {
+    restoreDefaults();
+    const originalLabel = defaultsBtn.textContent;
+    defaultsBtn.textContent = 'Restored!';
+    setTimeout(() => {
+      defaultsBtn.textContent = originalLabel;
     }, 1200);
   });
 
