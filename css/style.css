@@ -232,13 +232,6 @@ footer {
   pointer-events: none;
 }
 
-@media (max-width: 600px) {
-  .stats-hud {
-    top: calc(5.25rem + env(safe-area-inset-top));
-    left: 1rem;
-  }
-}
-
 /* ==========================================================================
    7. Mobile Responsive Adjustments
    ========================================================================== */
@@ -273,6 +266,11 @@ footer {
   .hud-panel--bottom {
     top: auto;
     bottom: 4.5rem;
+  }
+
+  .stats-hud {
+    top: calc(5.25rem + env(safe-area-inset-top));
+    left: 1rem;
   }
 
   footer {
