@@ -1,6 +1,6 @@
 import { SPEED_PRESETS, DENSITY_PRESETS, THEMES } from './config.js';
 
-export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onRedraw }) {
+export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onRedraw, onScreenshot }) {
   let speedIndex = 0;
   let densityIndex = initialDensityIndex;
   let themeIndex = 0;
@@ -19,6 +19,7 @@ export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onR
   const densityBtn = document.getElementById('density-btn');
   const themeBtn = document.getElementById('theme-btn');
   const pauseBtn = document.getElementById('pause-btn');
+  const screenshotBtn = document.getElementById('screenshot-btn');
 
   if (densityBtn) {
     densityBtn.textContent = DENSITY_PRESETS[densityIndex].label;
@@ -79,6 +80,15 @@ export function initHud({ initialDensityIndex = 0, onDensityChange, onReset, onR
   });
 
   pauseBtn?.addEventListener('click', togglePause);
+
+  screenshotBtn?.addEventListener('click', () => {
+    onScreenshot?.();
+    const originalLabel = screenshotBtn.textContent;
+    screenshotBtn.textContent = 'Saved!';
+    setTimeout(() => {
+      screenshotBtn.textContent = originalLabel;
+    }, 1200);
+  });
 
   resetBtn?.addEventListener('click', () => {
     onReset();

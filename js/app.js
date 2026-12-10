@@ -22,11 +22,44 @@ const render = () => drawScene({
   theme: hud.theme, pointer: pointerCtrl.pointer, ripples: pointerCtrl.ripples
 });
 
+function captureOgPreview() {
+  const targetW = 1200;
+  const targetH = 630;
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = targetW;
+  exportCanvas.height = targetH;
+
+  const exportCtx = exportCanvas.getContext('2d');
+  exportCtx.fillStyle = '#000000';
+  exportCtx.fillRect(0, 0, targetW, targetH);
+
+  // Center-crop ("cover") live canvas into 1200x630 without distortion
+  const srcRatio = canvas.width / canvas.height;
+  const dstRatio = targetW / targetH;
+  let sx = 0, sy = 0, sw = canvas.width, sh = canvas.height;
+
+  if (srcRatio > dstRatio) {
+    sw = canvas.height * dstRatio;
+    sx = (canvas.width - sw) / 2;
+  } else {
+    sh = canvas.width / dstRatio;
+    sy = (canvas.height - sh) / 2;
+  }
+
+  exportCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+  const link = document.createElement('a');
+  link.download = 'og-preview.png';
+  link.href = exportCanvas.toDataURL('image/png');
+  link.click();
+}
+
 const hud = initHud({
   initialDensityIndex,
   onDensityChange(newSize) { fontSize = newSize; resize(); },
   onReset: init,
-  onRedraw: render
+  onRedraw: render,
+  onScreenshot: captureOgPreview
 });
 
 function resize() {
