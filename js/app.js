@@ -33,6 +33,7 @@ let isPaused = false;
 let columns = 0;
 let rows = 0;
 let drops = [];
+let columnSpeeds = [];
 let grid = [];
 
 const pointer = {
@@ -44,6 +45,10 @@ const pointer = {
 
 function randomChar() {
   return chars[Math.floor(Math.random() * chars.length)];
+}
+
+function randomColumnSpeed() {
+  return 0.55 + Math.random() * 0.9; // Ranges from 0.55x (distant) to 1.45x (foreground)
 }
 
 function createCell() {
@@ -130,10 +135,12 @@ function resize() {
   offsetX = (width - newColumns * fontSize) / 2;
 
   const newDrops = new Array(newColumns);
+  const newColumnSpeeds = new Array(newColumns);
   const newGrid = new Array(newColumns);
 
   for (let c = 0; c < newColumns; c++) {
     newDrops[c] = c < drops.length ? drops[c] : Math.random() * -newRows;
+    newColumnSpeeds[c] = c < columnSpeeds.length ? columnSpeeds[c] : randomColumnSpeed();
     newGrid[c] = Array.from({ length: newRows }, (_, r) => {
       return grid[c]?.[r] ?? createCell();
     });
@@ -142,6 +149,7 @@ function resize() {
   columns = newColumns;
   rows = newRows;
   drops = newDrops;
+  columnSpeeds = newColumnSpeeds;
   grid = newGrid;
 }
 
@@ -154,6 +162,7 @@ function init() {
   offsetX = (width - columns * fontSize) / 2;
 
   drops = Array.from({ length: columns }, () => Math.random() * -rows);
+  columnSpeeds = Array.from({ length: columns }, () => randomColumnSpeed());
   grid = Array.from({ length: columns }, () =>
     Array.from({ length: rows }, () => createCell())
   );
@@ -165,7 +174,7 @@ function update(dt) {
 
   for (let c = 0; c < columns; c++) {
     const prevRow = Math.floor(drops[c]);
-    drops[c] += activeSpeed * dt;
+    drops[c] += activeSpeed * columnSpeeds[c] * dt;
     const currRow = Math.floor(drops[c]);
 
     for (let r = 0; r < rows; r++) {
@@ -180,6 +189,7 @@ function update(dt) {
 
     if (currRow >= rows && Math.random() > 0.975) {
       drops[c] = 0;
+      columnSpeeds[c] = randomColumnSpeed();
     }
   }
 }
