@@ -44,6 +44,7 @@ function clearSavedSettings() {
 export function initHud({
   initialSpeedIndex = 0,
   initialDensityIndex = 0,
+  signal,
   onDensityChange,
   onReset,
   onRedraw,
@@ -158,19 +159,21 @@ export function initHud({
     onRedraw();
   }
 
-  aboutBtn?.addEventListener('click', () => togglePanel(aboutPanel, aboutBtn));
-  controlsBtn?.addEventListener('click', () => togglePanel(controlsPanel, controlsBtn));
-  privacyBtn?.addEventListener('click', () => togglePanel(privacyPanel, privacyBtn));
+  const listenerOpts = { signal };
+
+  aboutBtn?.addEventListener('click', () => togglePanel(aboutPanel, aboutBtn), listenerOpts);
+  controlsBtn?.addEventListener('click', () => togglePanel(controlsPanel, controlsBtn), listenerOpts);
+  privacyBtn?.addEventListener('click', () => togglePanel(privacyPanel, privacyBtn), listenerOpts);
 
   document.querySelectorAll('[data-close-panel]').forEach((btn) => {
-    btn.addEventListener('click', () => closeAllPanels(true));
+    btn.addEventListener('click', () => closeAllPanels(true), listenerOpts);
   });
 
   speedBtn?.addEventListener('click', () => {
     speedIndex = (speedIndex + 1) % SPEED_PRESETS.length;
     speedBtn.textContent = SPEED_PRESETS[speedIndex].label;
     persist();
-  });
+  }, listenerOpts);
 
   densityBtn?.addEventListener('click', () => {
     densityIndex = (densityIndex + 1) % DENSITY_PRESETS.length;
@@ -179,22 +182,22 @@ export function initHud({
     persist();
     onDensityChange(preset.size);
     if (isPaused) onRedraw();
-  });
+  }, listenerOpts);
 
   themeBtn?.addEventListener('click', () => {
     themeIndex = (themeIndex + 1) % THEMES.length;
     themeBtn.textContent = THEMES[themeIndex].name;
     persist();
     if (isPaused) onRedraw();
-  });
+  }, listenerOpts);
 
-  pauseBtn?.addEventListener('click', togglePause);
+  pauseBtn?.addEventListener('click', togglePause, listenerOpts);
 
   statsBtn?.addEventListener('click', () => {
     isStatsVisible = !isStatsVisible;
     syncControlLabels();
     persist();
-  });
+  }, listenerOpts);
 
   screenshotBtn?.addEventListener('click', () => {
     onScreenshot?.();
@@ -203,7 +206,7 @@ export function initHud({
     setTimeout(() => {
       screenshotBtn.textContent = originalLabel;
     }, 1200);
-  });
+  }, listenerOpts);
 
   defaultsBtn?.addEventListener('click', () => {
     restoreDefaults();
@@ -212,14 +215,14 @@ export function initHud({
     setTimeout(() => {
       defaultsBtn.textContent = originalLabel;
     }, 1200);
-  });
+  }, listenerOpts);
 
   resetBtn?.addEventListener('click', () => {
     isPaused = false;
     syncControlLabels();
     onReset();
     onRedraw();
-  });
+  }, listenerOpts);
 
   const canvas = document.querySelector('main canvas');
 
@@ -234,7 +237,12 @@ export function initHud({
         canvas.focus();
       }
     }
-  });
+  }, listenerOpts);
+
+  // Hide telemetry HUD automatically when lifecycle aborts
+  signal?.addEventListener('abort', () => {
+    if (statsHud) statsHud.hidden = true;
+  }, { once: true });
 
   return {
     get speed() { return SPEED_PRESETS[speedIndex].value; },

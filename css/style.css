@@ -66,6 +66,76 @@ main > canvas:focus {
   outline: none;
 }
 
+.static-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 6rem 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.static-fallback[hidden] {
+  display: none;
+}
+
+.fallback-hero-icon {
+  filter: drop-shadow(0 0 14px rgba(0, 255, 65, 0.25));
+}
+
+.fallback-pill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  background: rgba(37, 99, 235, 0.12);
+  color: #93c5fd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.fallback-quote {
+  max-width: 30rem;
+  color: var(--text-color);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.fallback-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.static-fallback .red-pill-cta {
+  margin-top: 0.35rem;
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: 6px;
+  padding: 0.55rem 1.15rem;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(220, 38, 38, 0.2);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.static-fallback .red-pill-cta:hover {
+  color: #ffffff;
+  background: rgba(220, 38, 38, 0.32);
+  border-color: rgba(248, 113, 113, 0.75);
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.4);
+  transform: translateY(-1px);
+}
+
 header,
 footer {
   position: fixed;
@@ -218,6 +288,12 @@ footer {
 .hud-panel > button[data-close-panel] {
   margin-top: 0.35rem;
   width: 100%;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .stats-hud {

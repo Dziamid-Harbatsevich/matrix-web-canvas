@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 
-export function createPointerController(canvas, getViewportSize, onCanvasInteract) {
+export function createPointerController(canvas, getViewportSize, onCanvasInteract, signal) {
   const pointer = {
     x: 0,
     y: 0,
@@ -66,7 +66,7 @@ export function createPointerController(canvas, getViewportSize, onCanvasInterac
   window.addEventListener('blur', () => {
     pointer.isDown = false;
     pointer.isActive = false;
-  });
+  }, { signal });
 
   function reset() {
     const { width, height } = getViewportSize();
