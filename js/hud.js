@@ -232,7 +232,8 @@ export function initHud({
       togglePause();
     } else if (e.code === 'Escape') {
       if (lastTriggerBtn) {
-        closeAllPanels(true);
+        closeAllPanels(false);
+        canvas?.focus();
       } else if (canvas && document.activeElement !== canvas) {
         canvas.focus();
       }
