@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="redPill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="55%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="bluePill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Terminal Frame -->
+  <rect width="64" height="64" rx="14" fill="#000000"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#00ff41" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- Red Pill (Left, tilted) -->
+  <g transform="translate(21 32) rotate(-28)">
+    <rect x="-7" y="-17" width="14" height="34" rx="7" fill="url(#redPill)"/>
+    <rect x="-3.5" y="-12" width="2.5" height="14" rx="1.25" fill="#ffffff" opacity="0.45"/>
+  </g>
+
+  <!-- Blue Pill (Right, tilted) -->
+  <g transform="translate(43 32) rotate(28)">
+    <rect x="-7" y="-17" width="14" height="34" rx="7" fill="url(#bluePill)"/>
+    <rect x="-3.5" y="-12" width="2.5" height="14" rx="1.25" fill="#ffffff" opacity="0.45"/>
+  </g>
+</svg>
