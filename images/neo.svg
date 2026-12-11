@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#062811"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Terminal Frame -->
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#00ff41" stroke-opacity="0.4" stroke-width="2"/>
+
+  <!-- Outer Phosphor Glow Stroke -->
+  <g fill="none" stroke="#00ff41" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    <path d="M 32 12 V 19"/>
+    <path d="M 18 22 H 46 L 19 43"/>
+    <path d="M 32 33 V 52"/>
+    <path d="M 36 37 L 47 47"/>
+  </g>
+
+  <!-- Crisp White-Green Core -->
+  <g fill="none" stroke="#bbf7d0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 32 12 V 19"/>
+    <path d="M 18 22 H 46 L 19 43"/>
+    <path d="M 32 33 V 52"/>
+    <path d="M 36 37 L 47 47"/>
+  </g>
+</svg>
