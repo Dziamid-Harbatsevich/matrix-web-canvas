@@ -215,8 +215,10 @@ export function initHud({
   });
 
   resetBtn?.addEventListener('click', () => {
+    isPaused = false;
+    syncControlLabels();
     onReset();
-    if (isPaused) onRedraw();
+    onRedraw();
   });
 
   const canvas = document.querySelector('main canvas');
